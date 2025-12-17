@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Negocio</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff;
+}
+header {
+    background: #c40000;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+.card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    text-align: center;
+    padding: 10px;
+}
+.card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.price {
+    color: #c40000;
+    font-weight: bold;
+}
+button {
+    background: #c40000;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-top: 5px;
+}
+footer {
+    background: #c40000;
+    color: white;
+    text-align: center;
+    padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Mi Negocio</h1>
+<p>Venta de alimentos</p>
+<button onclick="toggleEdit()">Modo editar</button>
+</header>
+
+<section class="products" id="products"></section>
+
+<footer>
+<p>📞 Contáctanos por WhatsApp</p>
+</footer>
+
+<script>
+let editMode = false;
+
+let productos = JSON.parse(localStorage.getItem("productos")) || [
+    { nombre: "Arroz", precio: "5.00", img: "https://images.unsplash.com/photo-1604908177522-432f45c1e3b5" },
+    { nombre: "Espaguetis", precio: "3.50", img: "https://images.unsplash.com/photo-1528756514091-dee5ecaa3278" },
+    { nombre: "Galletas", precio: "2.25", img: "https://images.unsplash.com/photo-1585238342028-4bbc6e93b27c" }
+];
+
+function render() {
+    const cont = document.getElementById("products");
+    cont.innerHTML = "";
+
+    productos.forEach((p, i) => {
+        cont.innerHTML += `
+        <div class="card">
+            <img src="${p.img}">
+            <h3 contenteditable="${editMode}" 
+                oninput="productos[${i}].nombre=this.innerText">
+                ${p.nombre}
+            </h3>
+            <p class="price" contenteditable="${editMode}"
+                oninput="productos[${i}].precio=this.innerText">
+                $${p.precio}
+            </p>
+
+            ${editMode ? `
+            <input type="file" accept="image/*"
+            onchange="cambiarImagen(event, ${i})">
+            ` : ""}
+        </div>
+        `;
+    });
+
+    localStorage.setItem("productos", JSON.stringify(productos));
+}
+
+function toggleEdit() {
+    editMode = !editMode;
+    render();
+}
+
+function cambiarImagen(e, i) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+        productos[i].img = reader.result;
+        render();
+    };
+    reader.readAsDataURL(file);
+}
+
+render();
+</script>
+
+</body>
+</html>
